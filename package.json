@@ -1,0 +1,20 @@
+{
+  "name": "pangest",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.18.0",
+  "engines": { "node": ">=22.0.0", "pnpm": ">=10.0.0" },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @pangest/api --filter @pangest/web dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "format": "prettier --write .",
+    "test": "pnpm --filter @pangest/web test",
+    "test:core": "pnpm --filter @pangest/web test:core",
+    "test:cart": "pnpm --filter @pangest/web test:cart",
+    "test:fast": "pnpm --filter @pangest/web test:fast",
+    "test:slow": "pnpm --filter @pangest/web test:slow"
+  },
+  "devDependencies": { "prettier": "^3.6.2", "typescript": "^5.9.3" }
+}
