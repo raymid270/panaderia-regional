@@ -8,6 +8,15 @@ type CookieResponse = {
   clearCookie(name: string, options: Record<string, unknown>): void;
 };
 
+// En producción el frontend (Vercel) y la API (Railway) viven en dominios distintos,
+// así que la cookie de sesión necesita SameSite=None; Secure para viajar entre sitios.
+const cookieOptions = () => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: process.env.NODE_ENV === 'production' ? ('none' as const) : ('lax' as const),
+  path: '/api/v1/admin',
+});
+
 class LoginDto {
   @IsEmail()
   email!: string;
@@ -25,10 +34,7 @@ export class AdminAuthController {
   async login(@Body() body: LoginDto, @Res({ passthrough: true }) response: CookieResponse) {
     const result = await this.auth.login(body.email, body.password);
     response.cookie('pangest_admin', result.token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/api/v1/admin',
+      ...cookieOptions(),
       expires: result.expiresAt,
     });
     return { user: result.user };
@@ -48,7 +54,7 @@ export class AdminAuthController {
       .find(cookie => cookie.startsWith('pangest_admin='))
       ?.slice('pangest_admin='.length);
     await this.auth.logout(token);
-    response.clearCookie('pangest_admin', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/api/v1/admin' });
+    response.clearCookie('pangest_admin', cookieOptions());
     return { ok: true };
   }
 }
